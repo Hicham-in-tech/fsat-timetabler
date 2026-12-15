@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+  @page { size: A4 landscape; margin: 8mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: Inter, "Segoe UI", Arial, "Noto Sans Arabic", sans-serif; font-size: 8.5pt; color: #111; }
+  section { page-break-after: always; position: relative; padding: 0 1mm; }
+  section:last-child { page-break-after: auto; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  td, th { border: 0.6pt solid #666; padding: 2px 3px; text-align: center; vertical-align: middle; overflow-wrap: anywhere; }
+  .band td { border-width: 1pt; font-weight: 600; }
+  .band .corner { font-size: 16pt; width: 16%; }
+  .band .right { width: 24%; }
+  h1 { font-size: 13pt; text-align: center; margin: 4px 0; letter-spacing: 1px; }
+  th { background: #d9d9d9; }
+  th.midday { background: #dc2626; color: #fff; }
+  .day { background: #f2f2f2; font-weight: 700; width: 11%; }
+  .entry + .entry { border-top: 0.6pt dashed #555; margin-top: 2px; padding-top: 2px; }
+  .entry b { display: block; }
+  .CM { background: #d9f2d9; } .TD { background: #e7e7e7; } .TP { background: #f5e6c8; } .EXT { background: #bfbfbf; }
+  .dense { font-size: 7pt; line-height: 1.1; }
+  .list { table-layout: auto; }
+  .list td { text-align: left; }
+  .footer { font-size: 7.5pt; color: #444; margin-top: 4px; font-style: italic; }
+  .watermark { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 90pt; font-weight: 800;
+               color: rgba(200, 30, 30, 0.12); transform: rotate(-20deg); pointer-events: none; }
+  .toc li { font-size: 11pt; margin: 3px 0; }
+</style>
+</head>
+<body>
+{% if toc and pages|length > 1 %}
+<section class="toc">
+  <h1>SOMMAIRE</h1>
+  <ol>{% for page in pages %}<li>{{ page.corner }} — {{ page.footer or page.title }}</li>{% endfor %}</ol>
+</section>
+{% endif %}
+{% for page in pages %}
+<section>
+  {% if draft %}<div class="watermark">BROUILLON</div>{% endif %}
+  <table class="band"><tr>
+    <td class="corner">{{ page.corner }}</td>
+    <td>{% if logo %}<img src="{{ logo }}" height="36" alt=""><br>{% endif %}{% for line in header_lines %}{{ line }}<br>{% endfor %}</td>
+    <td class="right">{% for line in page.right %}{{ line }}<br>{% endfor %}</td>
+  </tr></table>
+  <h1>{{ page.title }}</h1>
+  {% if page.columns %}
+  {% set dense = page.rows|map(attribute=1)|map('map', attribute='entries')|map('map', 'length')|map('sum')|sum > 18 %}
+  <table class="{{ 'dense' if dense else '' }}">
+    <tr><th class="day">Jour</th>{% for label, midday in page.columns %}<th class="{{ 'midday' if midday else '' }}">{{ label }}</th>{% endfor %}</tr>
+    {% for day, blocks in page.rows %}
+    <tr style="height: 17mm">
+      <td class="day">{{ day }}</td>
+      {% set cursor = namespace(at=0) %}
+      {% for block in blocks %}
+        {% for _ in range(block.column - cursor.at) %}<td></td>{% endfor %}
+        <td colspan="{{ block.span }}" class="{{ block.entries[0].kind }}">
+          {% for entry in block.entries %}<div class="entry"><b>{{ entry.title }}</b>{{ entry.lines|join(' · ') if block.entries|length > 2 else '' }}{% if block.entries|length <= 2 %}{% for line in entry.lines %}{{ line }}<br>{% endfor %}{% endif %}</div>{% endfor %}
+        </td>
+        {% set cursor.at = block.column + block.span %}
+      {% endfor %}
+      {% for _ in range(page.columns|length - cursor.at) %}<td></td>{% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <table class="list">
+    <tr>{% for h in page.headers %}<th>{{ h }}</th>{% endfor %}</tr>
+    {% for row in page.table %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}
+  </table>
+  {% endif %}
+  {% if page.footer %}<div class="footer">{{ page.footer }}</div>{% endif %}
+</section>
+{% endfor %}
+</body>
+</html>
