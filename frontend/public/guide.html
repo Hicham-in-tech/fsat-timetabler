@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FSAT Timetabler — Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Sans+Arabic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6573,#9aa4b1);--rule:light-dark(#e3e6ea,#262c33);--soft:light-dark(#f4f6f8,#171c22);--y:#ffd84a;--yk:#101418;
+--A:#3b6fd8;--B:#1f8a8a;--C:#7a5cc7;--D:#e07a2f;--ok:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#c23b3b,#ff7b7b);--warn:#e07a2f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);border-top:1px solid var(--rule)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.1;margin:0 0 12px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:0 0 8px;font-weight:800}
+h3{font-size:18px;margin:0 0 6px}
+[dir=rtl] h1,[dir=rtl] h2{letter-spacing:0;line-height:1.4}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;color:var(--mute)}
+.mute{color:var(--mute)}
+.sm{font-size:13px}
+code,pre{direction:ltr;unicode-bidi:isolate}
+code{font-size:.92em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--soft);padding:16px;border-radius:8px;font-size:14px;line-height:1.6;margin:0;text-align:left}
+nav{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);overflow-x:auto;align-items:center}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:6px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--soft)}
+.lang{margin-inline-start:auto;display:flex;gap:4px;flex:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{font-weight:700;font-size:14px;padding:9px 15px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg)}
+.btn.on,.lang .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn.y{background:var(--y);color:var(--yk);border-color:var(--y)}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--A);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:32px;align-items:end;margin-bottom:28px}
+.key{background:var(--y);color:var(--yk);padding:20px 22px;border-radius:10px}
+.key b{display:block;font-size:44px;line-height:1.1;font-weight:800}
+.rail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px}
+.st{position:relative;text-align:start;background:var(--soft);border:2px solid transparent;border-radius:10px;padding:14px 12px;min-height:124px;display:flex;flex-direction:column;gap:6px}
+.st:not(:last-child)::after{content:"";position:absolute;inset-inline-end:-19px;top:50%;width:16px;height:2px;background:var(--mute)}
+.st b{font-size:15px;line-height:1.3}
+.st i{font-style:normal;font-size:13px;color:var(--mute)}
+.st em{font-style:normal;font-size:12px;margin-top:auto;font-weight:700}
+.st[aria-pressed=true]{border-color:var(--ink);background:var(--bg)}
+.detail{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:22px;padding:22px;border:1px solid var(--rule);border-radius:10px}
+ul{margin:0;padding-inline-start:20px}
+li{margin-bottom:4px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{border-top:3px solid var(--ink);padding-top:12px}
+.box{background:var(--soft);border-radius:10px;padding:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.chip.h{color:var(--bad)}.chip.s{color:var(--warn)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+/* simulations */
+.week{display:grid;grid-template-columns:90px repeat(5,minmax(110px,1fr));gap:4px;min-width:680px}
+.week .hd{font-size:13px;font-weight:700;color:var(--mute);padding:4px;text-align:center}
+.cell{min-height:86px;border-radius:8px;background:var(--soft);border:2px solid transparent;padding:4px;display:flex;flex-direction:column;gap:4px}
+.cell.mid{background:repeating-linear-gradient(45deg,var(--soft) 0 6px,var(--bg) 6px 10px)}
+.cell.ok{border-color:var(--ok);cursor:pointer}
+.cell.soft{border-color:var(--warn);cursor:pointer}
+.cell.no{border-color:var(--bad);cursor:pointer}
+.cell .mark{font-size:12px;font-weight:800;text-align:center}
+.se{font-size:12px;line-height:1.3;text-align:start;border-radius:6px;padding:4px 6px;background:var(--bg);border:1px solid var(--rule);border-inline-start:4px solid var(--c)}
+.se b{display:block;font-size:12px}
+.se.sel{outline:3px solid var(--A)}
+.se.clash{background:var(--bad);color:#fff;border-color:var(--bad)}
+.stat{display:flex;gap:10px;flex-wrap:wrap}
+.stat div{background:var(--soft);border-radius:8px;padding:8px 16px;font-size:13px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.msg{min-height:28px;font-weight:700}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.steps li::before{content:counter(s);width:44px;height:44px;border-radius:8px;background:var(--y);color:var(--yk);display:grid;place-items:center;font-weight:800;font-size:18px}
+@media(max-width:1000px){.rail{grid-template-columns:repeat(4,minmax(0,1fr))}.st::after{display:none}}
+@media(max-width:820px){.hero,.detail,.g2,.g3{grid-template-columns:minmax(0,1fr)}.rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="page"></main>
+<script>
+"use strict";
+/* Every text is [French, Arabic, English]. */
+const LANGS = ["fr", "ar", "en"];
+let lang = "fr";
+try { const v = localStorage.getItem("fsat.guide.lang"); if (LANGS.includes(v)) lang = v; } catch (e) { /* file:// */ }
+const L = (a) => a[LANGS.indexOf(lang)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/* `back quoted` text becomes code, **starred** text bold. */
+const F = (a) => esc(L(a)).replace(/`([^`]+)`/g, '<code dir="ltr">$1</code>').replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+
+const NAV = [
+  ["goal", ["Objectif", "الهدف", "Goal"]],
+  ["flow", ["Fonctionnement", "طريقة العمل", "How it works"]],
+  ["solver", ["Simulation : solveur", "محاكاة: المحرّك", "Solver demo"]],
+  ["drag", ["Simulation : déplacer", "محاكاة: النقل", "Drag demo"]],
+  ["use", ["Prochain semestre", "الفصل المقبل", "Next semester"]],
+  ["empty", ["Pages vides ?", "صفحات فارغة؟", "Empty pages?"]],
+  ["rules", ["Les règles", "القواعد", "Rules"]],
+  ["tech", ["Technologies", "التقنيات", "Tech"]],
+  ["build", ["Construction", "البناء", "How it was built"]],
+  ["limits", ["Limites", "الحدود", "Limits"]],
+];
+
+const FLOW = [
+  [["Excel", "إكسيل", "Excel"], ["les données", "البيانات", "the data"],
+    [["Un classeur : une feuille par type de donnée (promotions, enseignants, salles, modules, séances demandées)", "ملف واحد: ورقة لكل نوع من البيانات (الدفعات، الأساتذة، القاعات، الوحدات، الحصص المطلوبة)", "One workbook: one sheet per kind of data (cohorts, teachers, rooms, modules, requested sessions)"],
+     ["Plus le tableau du pôle : les créneaux déjà pris par les autres facultés", "إضافة إلى جدول القطب: الحصص المحجوزة من طرف الكليات الأخرى", "Plus the pole table: slots already taken by the other faculties"]], "data/templates/"],
+  [["Import", "الاستيراد", "Import"], ["contrôle", "المراقبة", "checking"],
+    [["Le fichier est analysé avant toute écriture", "يُحلَّل الملف قبل أي تسجيل", "The file is analysed before anything is written"],
+     ["Chaque erreur donne la feuille, la ligne, la colonne et une suggestion", "كل خطأ يحدد الورقة والسطر والعمود مع اقتراح", "Each error names the sheet, row, column and a suggestion"],
+     ["Tout ou rien : vous voyez les différences puis vous validez", "الكل أو لا شيء: ترى الفروقات ثم تصادق", "All or nothing: you see the differences, then confirm"]], "Import"],
+  [["Séances", "الحصص", "Sessions"], ["à placer", "المطلوب وضعها", "to place"],
+    [["Chaque besoin devient des séances concrètes (227 pour 2026-2027, S1/S3/S5)", "كل حاجة تصبح حصصًا فعلية (227 لسنة 2026-2027)", "Each need becomes concrete sessions (227 for 2026-2027)"],
+     ["Une séance commune à plusieurs filières reste une seule séance", "الحصة المشتركة بين عدة شعب تبقى حصة واحدة", "A session shared by several programmes stays one session"]], "Besoins_Seances"],
+  [["Solveur", "المحرّك", "Solver"], ["OR-Tools CP-SAT", "OR-Tools CP-SAT", "OR-Tools CP-SAT"],
+    [["Phase A : choisit le jour et l’heure", "المرحلة أ: اختيار اليوم والساعة", "Phase A: chooses day and time"],
+     ["Phase B : choisit les salles", "المرحلة ب: اختيار القاعات", "Phase B: chooses rooms"],
+     ["Phase C : défait et refait de petites parties pour améliorer le score", "المرحلة ج: إعادة ترتيب أجزاء صغيرة لتحسين النتيجة", "Phase C: rebuilds small parts to improve the score"]], "Génération · ~90 s"],
+  [["Vérification", "التحقق", "Checking"], ["validateur", "المدقّق", "validator"],
+    [["Les mêmes règles vérifient le résultat, indépendamment du solveur", "القواعد نفسها تتحقق من النتيجة بشكل مستقل عن المحرّك", "The same rules check the result, independently of the solver"],
+     ["Objectif : 0 conflit dur. Le score mesure les préférences non respectées (plus bas = mieux)", "الهدف: صفر تعارض صارم. النتيجة تقيس التفضيلات غير المحترمة (الأقل أفضل)", "Target: 0 hard conflicts. The score measures unmet preferences (lower is better)"]], "0 conflit"],
+  [["Simulateur", "المحاكي", "Simulator"], ["ajuster", "التعديل", "adjust"],
+    [["Glisser-déposer avec couleurs : libre, moins bon, conflit, impossible", "السحب والإفلات مع ألوان: متاح، أقل جودة، تعارض، مستحيل", "Drag and drop with colours: free, worse, conflict, impossible"],
+     ["Réparation automatique, annuler/rétablir, verrouillage", "إصلاح تلقائي، تراجع/إعادة، تثبيت", "Automatic repair, undo/redo, locking"]], "Simulateur"],
+  [["Publier", "النشر", "Publish"], ["PDF · Excel", "PDF · Excel", "PDF · Excel"],
+    [["La version publiée est en lecture seule", "النسخة المنشورة للقراءة فقط", "The published version is read-only"],
+     ["Exports par promotion, enseignant, salle, calendrier, tableau du pôle", "تصدير حسب الدفعة، الأستاذ، القاعة، الرزنامة، جدول القطب", "Exports by cohort, teacher, room, calendar, pole table"]], "Versions → Exports"],
+];
+
+const USE = [
+  [["**Lancez l’application** : `python tasks.py serve`, puis ouvrez `http://127.0.0.1:8000` (compte : voir `README.md`). Faites une sauvegarde dans **Paramètres → Sauvegarde**.",
+    "**شغّل التطبيق**: `python tasks.py serve` ثم افتح `http://127.0.0.1:8000` (الحساب في `README.md`). أنشئ نسخة احتياطية من **Paramètres → Sauvegarde**.",
+    "**Start the app**: `python tasks.py serve`, then open `http://127.0.0.1:8000` (account: see `README.md`). Make a backup in **Paramètres → Sauvegarde**."]],
+  [["**Copiez le classeur** `data/templates/FSAT_import_donnees_reelles_2026_2027_corrige.xlsx` sous un nouveau nom. Il contient déjà vos salles et enseignants.",
+    "**انسخ الملف** `data/templates/FSAT_import_donnees_reelles_2026_2027_corrige.xlsx` باسم جديد. فهو يحتوي مسبقًا على القاعات والأساتذة.",
+    "**Copy the workbook** `data/templates/FSAT_import_donnees_reelles_2026_2027_corrige.xlsx` under a new name. It already holds your rooms and teachers."]],
+  [["Feuille `Parametres` : changez `annee` (ex. 2027-2028), `semestre_parite` (`IMPAIR` = S1/S3/S5, `PAIR` = S2/S4/S6), `date_debut`, `date_fin`. **C’est ce qui crée le nouveau semestre.**",
+    "في ورقة `Parametres`: غيّر `annee` (مثل 2027-2028) و`semestre_parite` (`IMPAIR` للفصول 1/3/5، `PAIR` للفصول 2/4/6) و`date_debut` و`date_fin`. **هذا ما ينشئ الفصل الجديد.**",
+    "Sheet `Parametres`: change `annee` (e.g. 2027-2028), `semestre_parite` (`IMPAIR` = S1/S3/S5, `PAIR` = S2/S4/S6), `date_debut`, `date_fin`. **This is what creates the new term.**"]],
+  [["Mettez à jour les **nouvelles promotions** : `Promotions` (numéro de semestre, effectif), `Groupes`, `Liens_Parcours`, puis `Modules` et `Besoins_Seances` avec les vrais modules et enseignants de ce semestre.",
+    "حدّث **الدفعات الجديدة**: `Promotions` (رقم الفصل، العدد)، `Groupes`، `Liens_Parcours`، ثم `Modules` و`Besoins_Seances` بالوحدات والأساتذة الحقيقيين لهذا الفصل.",
+    "Update the **new cohorts**: `Promotions` (semester number, headcount), `Groupes`, `Liens_Parcours`, then `Modules` and `Besoins_Seances` with this semester’s real modules and teachers."]],
+  [["Videz la feuille `Reservations_Externes` (ce sont les anciennes réservations des autres facultés). Saisissez les capacités des salles et les indisponibilités des enseignants.",
+    "أفرغ ورقة `Reservations_Externes` (إنها الحجوزات القديمة للكليات الأخرى). أدخل سعة القاعات وأوقات عدم توفر الأساتذة.",
+    "Empty the `Reservations_Externes` sheet (those are last term’s bookings by other faculties). Fill in room capacities and teacher unavailability."]],
+  [["**Import** → *Modèle* → déposez le fichier → corrigez les erreurs rouges → mode **Fusion** → **Valider**. L’application sélectionne alors le nouveau semestre (liste en haut de l’écran).",
+    "**Import** ← اختر *النموذج* ← ضع الملف ← صحّح الأخطاء الحمراء ← وضع **Fusion** ← **Valider**. يختار التطبيق حينها الفصل الجديد (القائمة أعلى الشاشة).",
+    "**Import** → *template* → drop the file → fix the red errors → mode **Fusion** (merge) → **Valider**. The app then selects the new term (list at the top of the screen)."]],
+  [["**Import** → *Tableau du pôle* : déposez le nouveau tableau de réservations. À faire **après** le classeur : il s’applique au dernier semestre importé.",
+    "**Import** ← *جدول القطب*: ضع جدول الحجوزات الجديد. بعد الملف الأول فقط، لأنه يُطبَّق على آخر فصل مستورد.",
+    "**Import** → *pole table*: drop the new booking table. Do it **after** the workbook: it applies to the most recently imported term."]],
+  [["**Génération** : vérifiez le semestre en haut, lisez les pré-contrôles, cliquez **Lancer** (environ 90 secondes).",
+    "**Génération**: تأكد من الفصل في الأعلى، اقرأ الفحوص المسبقة، ثم اضغط **Lancer** (حوالي 90 ثانية).",
+    "**Génération**: check the term at the top, read the pre-checks, click **Lancer** (about 90 seconds)."]],
+  [["**Simulateur** : contrôlez chaque promotion, déplacez ce qui doit l’être, verrouillez 🔒 ce qui ne doit plus bouger.",
+    "**Simulateur**: راجع كل دفعة، انقل ما يلزم، وثبّت 🔒 ما لا يجب أن يتغير.",
+    "**Simulateur**: review each cohort, move what needs moving, lock 🔒 what must stay."]],
+  [["**Versions → Publier**, puis **Exports** : PDF ou Excel, et le tableau du pôle à envoyer à l’administration.",
+    "**Versions ← Publier** ثم **Exports**: ملف PDF أو Excel، وجدول القطب لإرساله إلى الإدارة.",
+    "**Versions → Publier**, then **Exports**: PDF or Excel, and the pole table to send back to the administration."]],
+];
+
+/* code, mode, [fr, ar, en] */
+const RULES = [
+  ["H01", "h", ["Chaque séance est placée exactement une fois", "كل حصة توضع مرة واحدة بالضبط", "Every session is placed exactly once"]],
+  ["H02", "h", ["Un enseignant n’a pas deux séances en même temps", "لا حصتين للأستاذ في الوقت نفسه", "No teacher overlap"]],
+  ["H03", "h", ["Un groupe d’étudiants n’a pas deux séances en même temps", "لا حصتين للمجموعة في الوقت نفسه", "No student-group overlap"]],
+  ["H04", "h", ["Une salle n’est pas utilisée deux fois (FSAT et pôle)", "لا استعمال مزدوج للقاعة (الكلية والقطب)", "No room double booking (FSAT and pole)"]],
+  ["H05", "h", ["La salle est disponible", "القاعة متاحة", "The room is available"]],
+  ["H06", "h", ["La salle convient au type de séance", "القاعة مناسبة لنوع الحصة", "The room suits the session type"]],
+  ["H07", "h", ["Indisponibilités des enseignants respectées", "احترام أوقات عدم توفر الأساتذة", "Teacher unavailability respected"]],
+  ["H08", "h", ["Charge journalière maximale d’une promotion", "الحد الأقصى اليومي لحصص الدفعة", "Maximum daily load per cohort"]],
+  ["H09", "h", ["Pause obligatoire", "استراحة إلزامية", "Mandatory break"]],
+  ["H10", "h", ["Les séances longues occupent des créneaux qui se suivent", "الحصص الطويلة في فترات متتالية", "Long sessions use consecutive slots"]],
+  ["H11", "h", ["Créneaux interdits pour tous", "فترات ممنوعة على الجميع", "Globally forbidden slots"]],
+  ["H12", "h", ["Les séances verrouillées ne bougent pas", "الحصص المثبّتة لا تتحرك", "Locked sessions do not move"]],
+  ["H13", "s", ["Les promotions liées (S1↔S3, S3↔S5) ne se chevauchent pas", "عدم تداخل الدفعات المرتبطة (1↔3، 3↔5)", "Linked cohorts (S1↔S3, S3↔S5) do not overlap"]],
+  ["H14", "h", ["Les séances mutualisées ont lieu ensemble", "الحصص المشتركة تُنجز معًا", "Shared sessions happen together"]],
+  ["H15", "h", ["Rotation des TP", "تناوب الأشغال التطبيقية", "Lab rotation"]],
+  ["H16", "h", ["Le cours magistral avant le TD/TP dans la semaine", "المحاضرة قبل الأشغال الموجهة/التطبيقية", "Lecture before tutorial/lab in the week"]],
+  ["S01", "s", ["Éviter le créneau 12h–14h", "تجنّب الفترة 12–14", "Avoid the 12:00–14:00 slot"]],
+  ["S02", "s", ["Éviter le samedi matin", "تجنّب صباح السبت", "Avoid Saturday morning"]],
+  ["S03", "s", ["Éviter le samedi après-midi", "تجنّب مساء السبت", "Avoid Saturday afternoon"]],
+  ["S04", "s", ["Regrouper un module chez un enseignant", "تجميع حصص الوحدة عند الأستاذ", "Group a teacher’s sessions of a module"]],
+  ["S05", "s", ["Emploi du temps compact pour l’enseignant", "جدول متماسك للأستاذ", "Compact teacher timetable"]],
+  ["S06", "s", ["Préférences des enseignants", "تفضيلات الأساتذة", "Teacher preferences"]],
+  ["S07", "s", ["Peu de trous dans la journée d’une promotion", "تقليل الفراغات في يوم الدفعة", "Few gaps in a cohort’s day"]],
+  ["S08", "s", ["Pas de séance isolée dans une demi-journée", "لا حصة معزولة في نصف يوم", "No lone session in a half-day"]],
+  ["S09", "s", ["Cours et TD enchaînés", "المحاضرة والأشغال الموجهة متتالية", "Lecture and tutorial back to back"]],
+  ["S10", "s", ["Module réparti dans la semaine", "توزيع الوحدة على الأسبوع", "A module spread over the week"]],
+  ["S11", "s", ["Garder la même salle", "الإبقاء على القاعة نفسها", "Keep the same room"]],
+  ["S12", "s", ["Salle de taille adaptée", "قاعة بحجم مناسب", "Room size fits"]],
+  ["S13", "s", ["Semaine équilibrée", "أسبوع متوازن", "Balanced week"]],
+  ["S14", "s", ["Changer le moins possible", "أقل تغيير ممكن", "Change as little as possible"]],
+  ["S15", "s", ["Pas plus de 3 séances de suite pour un enseignant", "لا أكثر من 3 حصص متتالية للأستاذ", "At most 3 sessions in a row for a teacher"]],
+  ["S16", "s", ["Finir tôt pour les S1", "إنهاء مبكر لطلبة الفصل الأول", "Early finish for first semester"]],
+];
+
+const TECH = [
+  [["Solveur", "المحرّك", "Solver"], "Google OR-Tools CP-SAT", ["place les séances sans conflit", "يضع الحصص دون تعارض", "places sessions without conflicts"]],
+  [["Serveur", "الخادم", "Backend"], "Python 3.12 · FastAPI · Pydantic · SQLAlchemy · Alembic", ["API, règles, import, export", "الواجهة البرمجية، القواعد، الاستيراد والتصدير", "API, rules, import, export"]],
+  [["Base de données", "قاعدة البيانات", "Database"], "SQLite", ["un fichier : `backend/var/fsat.db`", "ملف واحد: `backend/var/fsat.db`", "one file: `backend/var/fsat.db`"]],
+  [["Interface", "الواجهة", "Interface"], "React · TypeScript · Vite · Tailwind · dnd-kit · Recharts", ["les écrans et le glisser-déposer", "الشاشات والسحب والإفلات", "screens and drag and drop"]],
+  [["Fichiers", "الملفات", "Files"], "openpyxl · Jinja2 · WeasyPrint / Edge", ["Excel et PDF", "Excel وPDF", "Excel and PDF"]],
+  [["Tests", "الاختبارات", "Tests"], "pytest · hypothesis · vitest · Playwright", ["règles, solveur, API, navigateur", "القواعد والمحرّك والواجهة", "rules, solver, API, browser"]],
+];
+
+const BUILD = [
+  ["J0", ["Socle : connexion, structure, thème", "الأساس: تسجيل الدخول والهيكل", "Foundations: login, structure, theme"], "backend/app/core · frontend/src/app"],
+  ["J1", ["Données et import Excel", "البيانات واستيراد Excel", "Reference data and Excel import"], "backend/app/models · importers"],
+  ["J2", ["Les règles et le validateur en temps réel", "القواعد والمدقّق الفوري", "Rules and the real-time validator"], "backend/app/domain"],
+  ["J3", ["Le solveur et la génération", "المحرّك والتوليد", "The solver and generation"], "backend/app/solver"],
+  ["J4", ["Le simulateur glisser-déposer et la réparation", "المحاكي والإصلاح", "Drag-and-drop simulator and repair"], "frontend/src/features/simulator"],
+  ["J5", ["Optimisation, profils, comparaison, diagnostic", "التحسين والمقارنة والتشخيص", "Optimisation, profiles, comparison, diagnosis"], "backend/app/solver/diagnosis.py"],
+  ["J6", ["Exports et tableau de bord", "التصدير ولوحة القيادة", "Exports and dashboard"], "backend/app/exporters"],
+  ["J7", ["Sécurité, sauvegarde, tests de bout en bout", "الأمان والنسخ الاحتياطي والاختبارات", "Hardening, backup, end-to-end tests"], "backend/tests · frontend/e2e"],
+];
+
+const LIMITS = [
+  ["Certains chevauchements entre S1/S3 et S3/S5 sont **inévitables** (il faut plus de créneaux que la semaine n’en a). Ils sont donc pénalisés et non interdits : c’est la plus grosse part du score.",
+   "بعض التداخلات بين الفصول 1/3 و3/5 **لا مفر منها** (الحصص المطلوبة أكثر من فترات الأسبوع)، لذلك تُعاقَب ولا تُمنع، وهي الجزء الأكبر من النتيجة.",
+   "Some S1/S3 and S3/S5 overlaps are **unavoidable** (more slots needed than the week has). They are penalised, not forbidden, and make up most of the score."],
+  ["La capacité des salles n’est pas garantie tant que les effectifs et capacités réels ne sont pas saisis.",
+   "لا تُضمن سعة القاعات ما لم تُدخَل الأعداد والسعات الحقيقية.",
+   "Room capacity is not guaranteed until real headcounts and capacities are entered."],
+  ["Les données de démonstration corrigent les TP de BBE1 (8 → 4 par semaine). **À confirmer avec le département.**",
+   "بيانات العرض تصحّح الأشغال التطبيقية لـ BBE1 (من 8 إلى 4 أسبوعيًا). **يجب تأكيد ذلك مع الشعبة.**",
+   "The demo data corrects BBE1 labs (8 → 4 per week). **Confirm this with the department.**"],
+  ["L’amélioration apportée par la phase C est faible (environ 1 % à 90 s, objectif 15 %).",
+   "التحسن الذي تضيفه المرحلة ج ضعيف (حوالي 1% في 90 ثانية، والهدف 15%).",
+   "Phase C improves little (about 1% at 90 s; the target was 15%)."],
+  ["L’interface est en français ; la traduction arabe et la version bureau ne sont pas faites.",
+   "الواجهة بالفرنسية؛ الترجمة العربية ونسخة الحاسوب لم تُنجزا بعد.",
+   "The interface is in French; Arabic translation and the desktop app are not built."],
+  ["Avant toute mise en ligne : changer le mot de passe et la clé secrète, et mettre à jour `react-router`.",
+   "قبل النشر على الإنترنت: غيّر كلمة المرور والمفتاح السري وحدّث `react-router`.",
+   "Before putting it online: change the password and secret key, and upgrade `react-router`."],
+];
+
+/* ---------- demo model: 5 days, 4 slots ---------- */
+const DAYS = [["Lun", "الإثنين", "Mon"], ["Mar", "الثلاثاء", "Tue"], ["Mer", "الأربعاء", "Wed"], ["Jeu", "الخميس", "Thu"], ["Ven", "الجمعة", "Fri"]];
+const SLOTS = ["08:00", "10:00", "12:00", "14:00"];
+const S = (id, code, group, teacher, room, color) => ({ id, code, group, teacher, room, color });
+const SESSIONS = [
+  S(0, "Algo · CM", "GI1", "Pr. A", "Amphi 1", "var(--A)"), S(1, "Algo · TD", "GI1", "Pr. A", "TD 2", "var(--A)"),
+  S(2, "Maths · CM", "GI1", "Pr. B", "Amphi 1", "var(--A)"), S(3, "Web · CM", "GI3", "Pr. C", "Amphi 1", "var(--C)"),
+  S(4, "Web · TP", "GI3", "Pr. C", "Info 1", "var(--C)"), S(5, "BDD · CM", "GI3", "Pr. A", "Amphi 1", "var(--C)"),
+  S(6, "Bio · CM", "BBE1", "Pr. D", "Amphi 1", "var(--B)"), S(7, "Bio · TP", "BBE1", "Pr. D", "Labo", "var(--B)"),
+  S(8, "Chimie · TD", "BBE1", "Pr. B", "TD 2", "var(--B)"), S(9, "Anglais", "GI3", "Pr. E", "TD 2", "var(--C)"),
+  S(10, "Physique · CM", "GI1", "Pr. E", "Amphi 1", "var(--A)"), S(11, "Stats · TD", "BBE1", "Pr. C", "TD 2", "var(--B)"),
+];
+/* Why session s cannot sit at `p`, given the placement of the others. */
+function clashes(s, p, place) {
+  const out = [];
+  for (const o of SESSIONS) {
+    const q = place[o.id];
+    if (o.id === s.id || !q || q.d !== p.d || q.t !== p.t) continue;
+    if (o.teacher === s.teacher) out.push(["H02", ["Enseignant déjà occupé", "الأستاذ مشغول", "Teacher already busy"], o]);
+    if (o.group === s.group) out.push(["H03", ["Groupe déjà en cours", "المجموعة في حصة أخرى", "Group already in class"], o]);
+    if (o.room === s.room) out.push(["H04", ["Salle déjà prise", "القاعة محجوزة", "Room already taken"], o]);
+  }
+  return out;
+}
+/* Soft penalties of a whole week: midday (S01) and gaps in a group's day (S07). */
+function penalty(place) {
+  let total = 0;
+  const day = {};
+  for (const s of SESSIONS) {
+    const p = place[s.id];
+    if (!p) continue;
+    if (p.t === 2) total += 300;
+    (day[s.group + p.d] ||= []).push(p.t);
+  }
+  for (const ts of Object.values(day)) total += 50 * (Math.max(...ts) - Math.min(...ts) + 1 - new Set(ts).size);
+  return total;
+}
+const conflictCount = (place) => SESSIONS.reduce((n, s) => n + (place[s.id] ? clashes(s, place[s.id], place).length : 0), 0) / 2;
+const ALL = DAYS.flatMap((_, d) => SLOTS.map((__, t) => ({ d, t })));
+/* A tiny real search (not CP-SAT): place each session in its cheapest free slot, then improve. */
+function solveSteps() {
+  const place = [], steps = [];
+  for (const s of SESSIONS) {
+    let best = null;
+    for (const p of ALL) {
+      if (clashes(s, p, place).length) continue;
+      const trial = place.slice(); trial[s.id] = p;
+      const cost = penalty(trial) + SESSIONS.filter((o) => trial[o.id] && o.group === s.group && trial[o.id].d === p.d).length * 20 + p.t;
+      if (!best || cost < best.cost) best = { p, cost };
+    }
+    place[s.id] = best.p;
+    steps.push(place.slice());
+  }
+  for (let again = true; again;) {
+    again = false;
+    for (const s of SESSIONS) for (const p of ALL) {
+      if (clashes(s, p, place).length) continue;
+      const trial = place.slice(); trial[s.id] = p;
+      if (penalty(trial) < penalty(place)) { place[s.id] = p; steps.push(place.slice()); again = true; }
+    }
+  }
+  return steps;
+}
+/* Starting point of both demos: everything piled on the first slots. */
+const messy = () => SESSIONS.map((s) => ({ d: s.id % 3, t: s.id % 2 }));
+const solved = () => solveSteps().at(-1);
+
+let solverPlace = messy(), solverTimer = 0;
+let place = solved(), history = [], picked = null, note = null;
+let stage = 3;
+
+function week(current, opts) {
+  let h = '<div class="scroll"><div class="week" dir="ltr"><div></div>' + DAYS.map((d) => `<div class="hd">${esc(L(d))}</div>`).join("");
+  SLOTS.forEach((time, t) => {
+    h += `<div class="hd">${time}</div>`;
+    DAYS.forEach((_, d) => {
+      let cls = t === 2 ? "cell mid" : "cell", mark = "";
+      if (opts.picked !== null && opts.picked !== undefined) {
+        const s = SESSIONS[opts.picked], here = current[s.id];
+        if (!(here.d === d && here.t === t)) {
+          const trial = current.slice(); trial[s.id] = { d, t };
+          if (clashes(s, { d, t }, current).length) { cls += " no"; mark = "✕"; }
+          else if (penalty(trial) > penalty(current)) { cls += " soft"; mark = "⚠"; }
+          else { cls += " ok"; mark = "✓"; }
+        }
+      }
+      h += `<div class="${cls}" ${opts.drag ? `data-d="${d}" data-t="${t}"` : ""}>` + (mark ? `<span class="mark">${mark}</span>` : "");
+      for (const s of SESSIONS) {
+        const p = current[s.id];
+        if (!p || p.d !== d || p.t !== t) continue;
+        const bad = clashes(s, p, current).length ? " clash" : "";
+        const inner = `<b>${esc(s.code)}</b>${s.group} · ${s.teacher} · ${s.room}`;
+        h += opts.drag
+          ? `<button type="button" draggable="true" data-s="${s.id}" class="se${bad}${opts.picked === s.id ? " sel" : ""}" style="--c:${s.color}">${inner}</button>`
+          : `<div class="se${bad}" style="--c:${s.color}">${inner}</div>`;
+      }
+      h += "</div>";
+    });
+  });
+  return h + "</div></div>";
+}
+const stats = (p) => `<div class="stat">
+  <div><b style="color:var(${conflictCount(p) ? "--bad" : "--ok"})">${conflictCount(p)}</b>${esc(L(["conflits durs", "تعارضات صارمة", "hard conflicts"]))}</div>
+  <div><b>${penalty(p)}</b>${esc(L(["score (plus bas = mieux)", "النتيجة (الأقل أفضل)", "score (lower is better)"]))}</div></div>`;
+
+function drawSolver() {
+  document.getElementById("solverBox").innerHTML = stats(solverPlace) + "<div style='height:12px'></div>" + week(solverPlace, {});
+}
+function drawDrag() {
+  const box = document.getElementById("dragBox");
+  box.innerHTML = stats(place) + `<p class="msg" aria-live="polite">${note ? note() : esc(L(["Cliquez sur une séance (ou glissez-la).", "اضغط على حصة (أو اسحبها).", "Click a session (or drag it)."]))}</p>` + week(place, { drag: true, picked });
+  document.getElementById("undo").disabled = !history.length;
+}
+function moveTo(d, t) {
+  const s = SESSIONS[picked], reasons = clashes(s, { d, t }, place);
+  if (place[s.id].d === d && place[s.id].t === t) return;
+  if (reasons.length) {
+    note = () => "✕ " + reasons.map(([code, text, other]) => `<b>${code}</b> ${esc(L(text))} (${esc(other.code)}, ${other.group})`).join(" · ");
+  } else {
+    const before = penalty(place);
+    history.push(place.slice());
+    place[s.id] = { d, t };
+    const delta = penalty(place) - before;
+    note = () => "✓ " + esc(L(["Déplacé. Score ", "تم النقل. النتيجة ", "Moved. Score "])) + `<span dir="ltr">${delta > 0 ? "+" : ""}${delta}</span>`;
+    picked = null;
+  }
+  drawDrag();
+}
+
+function drawStage() {
+  document.querySelectorAll(".st").forEach((b, i) => b.setAttribute("aria-pressed", i === stage));
+  const s = FLOW[stage];
+  document.getElementById("detail").innerHTML = `<div><h3>${esc(L(s[0]))}</h3><ul>${s[2].map((x) => `<li>${F(x)}</li>`).join("")}</ul></div>
+    <div class="box"><span class="sm mute">${esc(L(["Où", "أين", "Where"]))}</span><br><code dir="ltr">${esc(s[3])}</code></div>`;
+}
+
+const section = (id, title, body, first) => `<section class="band" id="${id}"${first ? ' style="border-top:0"' : ""}><div class="in"><h2>${esc(L(title))}</h2>${body}</div></section>`;
+const t = (a) => `<p>${F(a)}</p>`;
+
+function render() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.getElementById("nav").innerHTML = NAV.map(([id, l]) => `<a href="#${id}">${esc(L(l))}</a>`).join("") +
+    `<div class="lang" dir="ltr">${[["fr", "Français"], ["ar", "العربية"], ["en", "English"]].map(([k, n]) => `<button type="button" class="btn" data-lang="${k}" aria-pressed="${k === lang}">${n}</button>`).join("")}</div>`;
+
+  document.getElementById("page").innerHTML =
+  `<section class="band" id="goal" style="border-top:0"><div class="in"><div class="hero"><div>
+     <h1>${esc(L(["Des emplois du temps sans conflit, en quelques minutes", "جداول زمنية دون تعارض، في دقائق", "Conflict-free timetables in minutes"]))}</h1>
+     <p class="lede">${F(["**FSAT Timetabler** aide la Faculté des Sciences Appliquées de Taroudant à construire les emplois du temps : les salles sont partagées avec deux autres établissements, et à la main les conflits passent inaperçus.",
+       "**FSAT Timetabler** يساعد الكلية المتعددة للعلوم التطبيقية بتارودانت على إعداد جداول الحصص: القاعات مشتركة مع مؤسستين أخريين، والتعارضات لا تُلاحظ عند العمل اليدوي.",
+       "**FSAT Timetabler** helps the Faculty of Applied Sciences of Taroudant build timetables: rooms are shared with two other institutions, and by hand conflicts go unnoticed."])}</p></div>
+     <div class="key"><b>0</b><span>${esc(L(["conflit dur sur les 227 séances réelles 2026-2027 (16 promotions), en 90 secondes", "تعارض صارم على 227 حصة حقيقية (16 دفعة) في 90 ثانية", "hard conflicts on the 227 real 2026-2027 sessions (16 cohorts), in 90 seconds"]))}</span></div></div>
+     <div class="g3">
+       <div class="card"><h3>${esc(L(["Générer", "التوليد", "Generate"]))}</h3>${t(["Le solveur place toutes les séances en respectant les règles.", "المحرّك يضع كل الحصص مع احترام القواعد.", "The solver places every session while respecting the rules."])}</div>
+       <div class="card"><h3>${esc(L(["Ajuster", "التعديل", "Adjust"]))}</h3>${t(["Vous déplacez à la main ; les conflits sont signalés immédiatement.", "تنقل الحصص يدويًا وتظهر التعارضات فورًا.", "You move sessions by hand; conflicts show at once."])}</div>
+       <div class="card"><h3>${esc(L(["Partager", "المشاركة", "Share"]))}</h3>${t(["Vous publiez puis exportez en PDF et Excel.", "تنشر ثم تصدّر بصيغتي PDF وExcel.", "You publish, then export to PDF and Excel."])}</div>
+     </div></div></section>` +
+
+  section("flow", ["De l’Excel au PDF : sept étapes", "من Excel إلى PDF: سبع مراحل", "From Excel to PDF: seven steps"],
+    `<p class="mute">${esc(L(["Cliquez sur une étape.", "اضغط على مرحلة.", "Click a step."]))}</p>
+     <div class="rail">${FLOW.map((s, i) => `<button type="button" class="st" data-stage="${i}"><b>${esc(L(s[0]))}</b><i>${esc(L(s[1]))}</i><em>${i + 1} / 7</em></button>`).join("")}</div>
+     <div class="detail" id="detail" aria-live="polite"></div>`) +
+
+  section("solver", ["Simulation : le solveur au travail", "محاكاة: المحرّك أثناء العمل", "Demo: the solver at work"],
+    t(["Au départ, tout est entassé : les cases **rouges** sont des conflits. Lancez, et regardez les séances se placer. C’est une **petite démonstration** (12 séances) ; l’application utilise OR-Tools CP-SAT et 32 règles.",
+       "في البداية كل الحصص مكدّسة: الخانات **الحمراء** تعارضات. شغّل وشاهد الحصص تأخذ مكانها. هذا **عرض مصغّر** (12 حصة)؛ التطبيق يستعمل OR-Tools CP-SAT و32 قاعدة.",
+       "At the start everything is piled up: **red** cards are conflicts. Press run and watch the sessions find their place. This is a **small demo** (12 sessions); the app uses OR-Tools CP-SAT and 32 rules."]) +
+    `<div class="bar"><button type="button" class="btn y" data-act="run">▶ ${esc(L(["Lancer", "تشغيل", "Run"]))}</button><button type="button" class="btn" data-act="mess">↺ ${esc(L(["Recommencer", "إعادة", "Reset"]))}</button></div><div id="solverBox"></div>`) +
+
+  section("drag", ["Simulation : déplacer une séance", "محاكاة: نقل حصة", "Demo: move a session"],
+    t(["Choisissez une séance : chaque case indique **✓ libre**, **⚠ moins bon** (le score monte) ou **✕ conflit**. La ligne hachurée est le créneau 12h–14h.",
+       "اختر حصة: كل خانة تبيّن **✓ متاح** أو **⚠ أقل جودة** (ترتفع النتيجة) أو **✕ تعارض**. السطر المخطط هو الفترة 12–14.",
+       "Pick a session: each cell shows **✓ free**, **⚠ worse** (the score rises) or **✕ conflict**. The hatched row is the 12:00–14:00 slot."]) +
+    `<div class="bar"><button type="button" class="btn" data-act="undo" id="undo">↶ ${esc(L(["Annuler", "تراجع", "Undo"]))}</button><button type="button" class="btn" data-act="reset">↺ ${esc(L(["Recommencer", "إعادة", "Reset"]))}</button></div><div id="dragBox"></div>`) +
+
+  section("use", ["Générer l’emploi du temps des prochaines promotions", "توليد جدول الدفعات المقبلة", "Generate the timetable for the next cohorts"],
+    t(["Ce parcours a été essayé avec un classeur passé en semestres pairs : import sans erreur, 227 séances, 0 conflit dur. Avec vos vrais modules, les chiffres changeront.",
+       "جُرّب هذا المسار بملف حُوّل إلى الفصول الزوجية: استيراد دون أخطاء، 227 حصة، صفر تعارض. ومع وحداتكم الحقيقية ستتغير الأرقام.",
+       "This path was tried with a workbook switched to even semesters: import without errors, 227 sessions, 0 hard conflicts. With your real modules the numbers will differ."]) +
+    `<ol class="steps">${USE.map(([x]) => `<li><div>${F(x)}</div></li>`).join("")}</ol>`) +
+
+  section("empty", ["Pourquoi Versions, Simulateur et Exports étaient vides", "لماذا كانت صفحات Versions وSimulateur وExports فارغة", "Why Versions, Simulator and Exports were empty"],
+    `<div class="g2"><div>${t(["Ces trois pages affichent un **emploi du temps généré** (une « version »). Après l’import, la base contient les séances à placer mais **aucune version** : il faut lancer une génération une fois par semestre.",
+       "تعرض هذه الصفحات الثلاث **جدولًا مولَّدًا** («نسخة»). بعد الاستيراد تحتوي القاعدة على الحصص المطلوبة لكن **دون أي نسخة**: يجب تشغيل التوليد مرة لكل فصل.",
+       "These three pages show a **generated timetable** (a “version”). After an import the database holds the sessions to place but **no version**: run a generation once per term."])}
+       ${t(["Si elles sont vides après une génération, vérifiez le **semestre sélectionné** en haut de l’écran.", "إذا بقيت فارغة بعد التوليد، تحقق من **الفصل المختار** أعلى الشاشة.", "If they are still empty after a generation, check the **selected term** at the top of the screen."])}</div>
+     <pre dir="ltr">Import  →  227 séances
+Génération → Lancer (~90 s)
+   └─► Version « brouillon »
+        ├─ Versions    (comparer, publier)
+        ├─ Simulateur  (ajuster)
+        └─ Exports     (PDF, Excel)</pre></div>`) +
+
+  section("rules", ["Les 32 règles", "القواعد الـ32", "The 32 rules"],
+    t(["**Dure** : jamais violée par le solveur. **Souple** : une préférence, avec un poids. Modifiables dans la page **Contraintes**.",
+       "**صارمة**: لا يخرقها المحرّك أبدًا. **مرنة**: تفضيل له وزن. يمكن تعديلها في صفحة **Contraintes**.",
+       "**Hard**: the solver never breaks it. **Soft**: a preference with a weight. Both can be changed on the **Contraintes** page."]) +
+    `<div class="scroll"><table><tbody>${RULES.map(([code, mode, name]) => `<tr><td><code>${code}</code></td><td><span class="chip ${mode}">${esc(L(mode === "h" ? ["dure", "صارمة", "hard"] : ["souple", "مرنة", "soft"]))}</span></td><td>${esc(L(name))}</td></tr>`).join("")}</tbody></table></div>`) +
+
+  section("tech", ["Technologies", "التقنيات", "Technology"],
+    `<div class="scroll"><table><tbody>${TECH.map(([a, b, c]) => `<tr><td><b>${esc(L(a))}</b></td><td><span dir="ltr">${esc(b)}</span></td><td>${F(c)}</td></tr>`).join("")}</tbody></table></div>
+     <h3 style="margin-top:24px">${esc(L(["Commandes", "الأوامر", "Commands"]))}</h3>
+     <pre dir="ltr">python tasks.py setup   # une seule fois / once
+python tasks.py serve   # http://127.0.0.1:8000
+python tasks.py dev     # développement (:5173)
+python tasks.py test    # tests
+python tasks.py lint    # qualité</pre>`) +
+
+  section("build", ["Comment l’application a été construite, et par où commencer", "كيف بُني التطبيق ومن أين تبدأ", "How the app was built, and where to start"],
+    t(["Lisez dans cet ordre : `CLAUDE.md`, puis `docs/02` (les règles), `docs/03` (les données) et `CHANGELOG.md` (l’état réel). Les étapes ci-dessous suivent `docs/09`.",
+       "اقرأ بهذا الترتيب: `CLAUDE.md` ثم `docs/02` (القواعد) و`docs/03` (البيانات) و`CHANGELOG.md` (الحالة الفعلية). المراحل أدناه حسب `docs/09`.",
+       "Read in this order: `CLAUDE.md`, then `docs/02` (rules), `docs/03` (data) and `CHANGELOG.md` (real state). The steps below follow `docs/09`."]) +
+    `<div class="scroll"><table><tbody>${BUILD.map(([k, a, f]) => `<tr><td><code>${k}</code></td><td>${esc(L(a))}</td><td><code dir="ltr">${f}</code></td></tr>`).join("")}</tbody></table></div>`) +
+
+  section("limits", ["Ce qu’il faut savoir avant de s’en servir", "ما يجب معرفته قبل الاستعمال", "What to know before relying on it"],
+    `<ul>${LIMITS.map((x) => `<li>${F(x)}</li>`).join("")}</ul>`);
+
+  drawStage(); drawSolver(); drawDrag();
+}
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-lang],[data-stage],[data-act],[data-s],[data-d]");
+  if (!el) return;
+  const d = el.dataset;
+  if (d.lang) {
+    lang = d.lang;
+    try { localStorage.setItem("fsat.guide.lang", lang); } catch (x) { /* ignore */ }
+    render();
+  } else if (d.stage) { stage = +d.stage; drawStage(); }
+  else if (d.act === "run") {
+    clearInterval(solverTimer);
+    const steps = solveSteps();
+    let i = 0;
+    solverPlace = [];
+    drawSolver();
+    solverTimer = setInterval(() => { solverPlace = steps[i++]; drawSolver(); if (i >= steps.length) clearInterval(solverTimer); }, 450);
+  } else if (d.act === "mess") { clearInterval(solverTimer); solverPlace = messy(); drawSolver(); }
+  else if (d.act === "undo" && history.length) { place = history.pop(); picked = null; note = null; drawDrag(); }
+  else if (d.act === "reset") { place = solved(); history = []; picked = null; note = null; drawDrag(); }
+  else if (d.s !== undefined) {
+    /* A click on another card while one is picked means "move onto that cell". */
+    const cell = el.closest("[data-d]");
+    if (picked !== null && picked !== +d.s) moveTo(+cell.dataset.d, +cell.dataset.t);
+    else { picked = picked === +d.s ? null : +d.s; note = null; drawDrag(); }
+  } else if (d.d !== undefined && picked !== null) moveTo(+d.d, +d.t);
+});
+document.addEventListener("dragstart", (e) => {
+  const el = e.target.closest("[data-s]");
+  if (!el) return;
+  picked = +el.dataset.s;
+  note = null;
+  e.dataTransfer.setData("text/plain", el.dataset.s);
+  setTimeout(drawDrag, 0);
+});
+document.addEventListener("dragover", (e) => { if (e.target.closest("[data-d]")) e.preventDefault(); });
+document.addEventListener("drop", (e) => {
+  const cell = e.target.closest("[data-d]");
+  if (!cell || picked === null) return;
+  e.preventDefault();
+  moveTo(+cell.dataset.d, +cell.dataset.t);
+});
+render();
+</script>
+</body>
+</html>
