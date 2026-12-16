@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Visual language of the project map the team chose: white page, ink text, thin rules, soft grey
+   fills, one yellow accent, Manrope with heavy headings. */
+:root {
+  color-scheme: light;
+  --bg: 255 255 255;
+  --card: 255 255 255;
+  --soft: 244 246 248;
+  --line: 227 230 234;
+  --fg: 16 20 24;
+  --muted: 91 101 115;
+  --primary: 16 20 24;
+}
+.dark {
+  color-scheme: dark;
+  --bg: 16 20 24;
+  --card: 23 28 34;
+  --soft: 30 36 44;
+  --line: 44 51 60;
+  --fg: 238 241 244;
+  --muted: 154 164 177;
+  --primary: 238 241 244;
+}
+
+body {
+  @apply bg-bg text-fg font-sans text-sm antialiased;
+}
+h1,
+h2 {
+  @apply tracking-tight;
+}
+*:focus-visible {
+  outline: 3px solid #3b6fd8;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-card px-3 py-1.5 font-bold transition hover:bg-soft disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-primary bg-primary text-bg hover:bg-primary/85;
+  }
+  .btn-accent {
+    @apply border-accent bg-accent text-ink hover:bg-accent/85;
+  }
+  .btn-danger {
+    @apply border-bad bg-bad text-white hover:bg-bad/90;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent;
+  }
+  .input {
+    @apply w-full rounded-md border border-line bg-card px-2.5 py-1.5 text-fg placeholder:text-muted;
+  }
+  .card {
+    @apply rounded border border-line bg-card;
+  }
+  .label {
+    @apply mb-1 block text-xs font-bold text-muted;
+  }
+  .table {
+    @apply w-full border-collapse text-start;
+  }
+  .table th {
+    @apply border-b border-line px-3 py-2 text-start text-xs font-bold text-muted;
+  }
+  .table td {
+    @apply border-b border-line px-3 py-2 align-top;
+  }
+}
+
+/* Hatching marks practical sessions so that the type never relies on colour alone. */
+.hatched {
+  background-image: repeating-linear-gradient(45deg, rgb(var(--fg) / 0.07) 0 4px, transparent 4px 9px);
+}
+.pulse-bad {
+  animation: pulse-bad 1.4s ease-in-out infinite;
+}
+@keyframes pulse-bad {
+  50% {
+    box-shadow: 0 0 0 3px rgb(220 38 38 / 0.45);
+  }
+}
